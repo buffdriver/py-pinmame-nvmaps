@@ -25,6 +25,11 @@ import glob
 import json
 import os
 
+if __package__:
+    from .spike_parser import SPIKE_ROMS, SpikeNVRAM
+else:
+    from spike_parser import SPIKE_ROMS, SpikeNVRAM
+
 from curses.ascii import isprint
 from datetime import datetime
 from enum import Enum
@@ -1309,6 +1314,15 @@ def main() -> None:
             return
         with open(nvpath, 'rb') as f:
             nvram = bytearray(f.read())
+
+        if not args.map:
+            rom = args.rom or rom_for_nvpath(nvpath)
+            if rom in SPIKE_ROMS and nvram[:4] == b'S1ST':
+                try:
+                    SpikeNVRAM(rom, nvram).dump()
+                except ValueError as exc:
+                    parser.exit(1, f'SPIKE-1 decode failed: {exc}\n')
+                return
 
         if not args.map:
             # find a JSON file for the given nvram file

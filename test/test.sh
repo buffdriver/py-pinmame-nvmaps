@@ -19,6 +19,7 @@ trap 'RC=1' ERR
   done
   diff --unified --recursive --ignore-matching-lines '^Using map ' expected results | more
 
+  PYTHONPATH=.. python3 -m unittest discover -s . -p test_spike_parser.py
   python3 check-coverage.py
 )
 
